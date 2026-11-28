@@ -92,7 +92,7 @@ adb shell 'md5sum /tmp/sb.img'            # 95038215c01fefd6b354f9f9d2bc58bb
 adb shell 'dd if=/tmp/sb.img of=/dev/mmcblk1p21 bs=1M conv=fsync; sync; reboot'
 ```
 
-结果：开机 30 s 内 `wlan0:connected` 到 `yong`，`192.168.3.155/24`，`ping 223.5.5.5` 0% 丢包，
+结果：开机 30 s 内 `wlan0:connected` 到 `yong`，`192.168.1.100/24`，`ping 223.5.5.5` 0% 丢包，
 `apt-get update` 走 WiFi 1.5 MB/s 正常。
 
 作者 `KERNEL-USAGE.md` 的验收清单全过：
@@ -144,7 +144,7 @@ pm660-charger online=1  current_max=500000  usb_type=SDP   (USB 口只给 500 mA
 
 - 崩溃 PC 与 7.0.14 内核下观察到的一模一样（`PC=b00c56a0`），是 **modem 侧 WLFW 固件断言**，不是 Linux 内核代码路径。
 - ath10k 的 recovery 只能重启主机侧，救不回来 modem 侧的 `wlan_process`，于是死循环，`wlan0` 一直 DOWN。
-- 同一时刻 AP（192.168.3.1）在线、主机的 WiFi 正常 → 不是 AP 掉线导致的，也不像掉电（掉电会更早断 USB）。
+- 同一时刻 AP（192.168.1.1）在线、主机的 WiFi 正常 → 不是 AP 掉线导致的，也不像掉电（掉电会更早断 USB）。
 - 这台机器之前也出现过「同一镜像先稳 13 分钟再崩」，说明作者补丁只是**降低概率**，没根除。
 
 因此：自编译 7.2.3 内核**不解决**这个崩溃（内核源码与作者一致）。要根除得从这几条线走：
@@ -855,7 +855,7 @@ systemctl stop rmtfs tqftpserv
 
 - 渲染：`llvmpipe`（软件），`GALLIUM_DRIVER=llvmpipe` / `GSK_RENDERER=cairo`，Adreno 固件已挪回保险丝目录
 - 会话：GNOME Wayland；显示 scale 2.0 + `uint32 2`（upside_down）
-- WiFi：`wlan0 192.168.3.208/24`，NM 连 `yong`，modem 崩溃 0 次
+- WiFi：`wlan0 192.168.1.101/24`，NM 连 `yong`，modem 崩溃 0 次
 - 服务：gdm / NetworkManager / r11s-wifi / ssh / RDP / zram 全 active
 - KDE Plasma 6.3.6 仍安装（约 2.7 GB），`Session=` 已改回 `gnome-wayland`
 
@@ -979,7 +979,7 @@ shim v3（eglGetProcAddress 包装，绕过 epoxy/glvnd 直连）在 00:4x 的 W
 
 ### 20.9 RDP 镜像观测通道（04:1x 补充）
 
-- 用法：会话内 `grdctl rdp set-credentials/enable`（用户级镜像模式）→ 宿主机 `xfreerdp3 /v:192.168.3.208 /sec:nla`（**必须 NLA**，/sec:tls 会被拒；WiFi 直连即可，无需 USB 隧道）。**镜像会话在锁屏/息屏时被禁止**（"Session creation inhibited"）——采集前解锁 + idle-delay=0 + lock-enabled=false。
+- 用法：会话内 `grdctl rdp set-credentials/enable`（用户级镜像模式）→ 宿主机 `xfreerdp3 /v:192.168.1.101 /sec:nla`（**必须 NLA**，/sec:tls 会被拒；WiFi 直连即可，无需 USB 隧道）。**镜像会话在锁屏/息屏时被禁止**（"Session creation inhibited"）——采集前解锁 + idle-delay=0 + lock-enabled=false。
 - 观测：RDP 视图 = mutter 自己的 screencast 输出（合成后、扫描输出前）。TCP 传输可靠（重传），**不存在丢包伪影**——WiFi 上的 RDP 采集是有效裁判。
 - **233 帧 @7.8fps 采集（用户拖动窗口触发闪烁期间）**：149 次旧内容回弹——同一点在"内容色 ↔ 纯黑 (0,0,0)"之间以 3~8 帧周期反复翻转。黑帧 = 用户描述的"部分区域缺失"；翻转 = "叠加/闪烁"。
 - **裁决**：两条独立可靠通道（进程内探针直读 + RDP/screencast）都测到呈现缓冲内容本身的旧值循环 → **伪影位于 mutter/mesa 的呈现缓冲内容层，KMS 扫描输出层无辜**。

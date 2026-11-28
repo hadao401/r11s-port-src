@@ -194,7 +194,7 @@ libteamdctl0 1.31-1+b2
 
 | 内核 | rootfs | 结果 |
 |---|---|---|
-| 参考 7.2.3（`r11s-boot-2g.img` 的 kernel+DT） | 参考 rootfs | ✅ 连上 yong，IP 192.168.3.155，联网正常 |
+| 参考 7.2.3（`r11s-boot-2g.img` 的 kernel+DT） | 参考 rootfs | ✅ 连上 yong，IP 192.168.1.100，联网正常 |
 | **参考 7.2.3 + 本机 ext4 rootfs（混合 boot）** | 本机 rootfs | ✅ **连上 yong，IP、DNS、apt 全部正常，0 崩溃** |
 | 本机 7.0.14 | 本机 rootfs | ❌ 关联时 modem `wlan_process` 缺页（PC=b00c56a0）+ 内核 soft lockup（CPU#3 卡死 1024s） |
 
@@ -232,7 +232,7 @@ adb shell 'dd if=/tmp/hybrid.img of=/dev/mmcblk1p21 bs=1M conv=fsync; sync; rebo
 ### 实测结果
 
 - `wlan0:connected`，MAC `dc:55:83:38:1e:19`，SSID `yong` @2437MHz
-- DHCP 拿到 `192.168.3.155/24`
+- DHCP 拿到 `192.168.1.100/24`
 - `ping 223.5.5.5` 0% 丢包
 - `apt-get update` / `apt-get install` 走 WiFi 正常（已装 `iputils-ping` 验证）
 - modem `running`，**0 次 err_qdi / firmware crash / soft lockup**

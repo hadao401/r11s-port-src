@@ -11,7 +11,7 @@
 | root 登录 | 仅公钥：`PermitRootLogin prohibit-password` |
 | 授权公钥 | `~/.ssh/id_r11s.pub`（宿主机）→ `/root/.ssh/authorized_keys` |
 | 主机名 | `maoist`（和宿主机用户同名，容易看混） |
-| IP | `192.168.3.155/24`（DHCP） |
+| IP | `192.168.1.100/24`（DHCP） |
 | wlan0 MAC | `dc:55:83:38:1e:19`（**由 serialno 派生，固定不变**） |
 | 时间 | RTC 坏（`1970-01-01`），靠 `systemd-timesyncd` 联网后同步 |
 
@@ -29,11 +29,11 @@ cd /home/maoist/r11s/r11s/wifi-port
 直连也行：
 
 ```sh
-ssh -i ~/.ssh/id_r11s root@192.168.3.155
+ssh -i ~/.ssh/id_r11s root@192.168.1.100
 ```
 
 > 第一次连会提示 host key；如果之前那个地址上跑过别的系统（参考系统的 sshd），要
-> `ssh-keygen -f ~/.ssh/known_hosts -R 192.168.3.155` 清掉旧 key，否则报
+> `ssh-keygen -f ~/.ssh/known_hosts -R 192.168.1.100` 清掉旧 key，否则报
 > `Host key verification failed`。
 
 ## 3. 首次安装（已做过，留档）

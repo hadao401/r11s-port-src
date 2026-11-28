@@ -86,7 +86,7 @@ adb shell 'sync; reboot'
 | 文件 | `wifi-port/backup/userdata-1110-0355.tar.zst` |
 | 大小 | 3,241,171,289 字节（3.0 GB，解压后 8,217,374,720 ≈ 7.7 GB）|
 | md5 | `092df12ed5127b39fa6c176543416933`（手机/宿主机两侧一致，zstd -t 通过）|
-| 对应系统状态 | 内核 `selfbuilt-723-a5xxfix`（5 个 a5xx 补丁 + XR30）+ 软件渲染档（llvmpipe/cairo）+ Wayland 会话正常 + WiFi 192.168.3.208 + 壁纸正常无伪影。autologin=关闭，Adreno 固件在 gpu-fault-guard 保险丝目录，`/usr/bin/gnome-shell` 为直通包装壳（无注入）|
+| 对应系统状态 | 内核 `selfbuilt-723-a5xxfix`（5 个 a5xx 补丁 + XR30）+ 软件渲染档（llvmpipe/cairo）+ Wayland 会话正常 + WiFi 192.168.1.101 + 壁纸正常无伪影。autologin=关闭，Adreno 固件在 gpu-fault-guard 保险丝目录，`/usr/bin/gnome-shell` 为直通包装壳（无注入）|
 | 与 1101 备份的差异 | KDE 卸载（-2.7GB）、mesa 实验产物清理、§20 实验配置已回滚 |
 | 恢复方式 | 同上文 A/B/C |
 | 配套内核 | `wifi-port/selfbuilt-723-a5xxfix-boot.img`（md5 `5b4a511c2a529236235a817042759df3`，本备份状态对应内核）|

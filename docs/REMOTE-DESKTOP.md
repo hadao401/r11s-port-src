@@ -51,11 +51,11 @@ systemctl enable --now gnome-remote-desktop.service
 
 ## 连接方式
 
-手机 IP 见 `SSH-ACCESS.md`（默认 DHCP `192.168.3.155`，MAC 固定 `dc:55:83:38:1e:19`）。
+手机 IP 见 `SSH-ACCESS.md`（默认 DHCP `192.168.1.100`，MAC 固定 `dc:55:83:38:1e:19`）。
 
-- Windows：`mstsc` → `192.168.3.155:3389` → 用户名/密码
+- Windows：`mstsc` → `192.168.1.100:3389` → 用户名/密码
 - macOS：Microsoft Remote Desktop
-- Linux：`remmina` / `xfreerdp /v:192.168.3.155 /u:<用户>`
+- Linux：`remmina` / `xfreerdp /v:192.168.1.100 /u:<用户>`
 
 凭据存在 `/var/lib/gnome-remote-desktop/.local/share/gnome-remote-desktop/credentials.ini`，
 修改用 `grdctl --system rdp set-credentials <用户> <密码>`。

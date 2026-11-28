@@ -388,7 +388,7 @@ net/mac80211/scan.c:1236
 
 | 步骤 | 表面结果 | 真实状态 |
 |---|---|---|
-| `ip link set wlan0 address dc:55:83:de:ad:01` | 返回成功 | — |
+| `ip link set wlan0 address dc:55:83:00:00:01` | 返回成功 | — |
 | `ip link set wlan0 up` | 返回成功 | — |
 | `iw dev wlan0 scan` | 能列出 AP | **读的是内核缓存** |
 | `nmcli con up` | `The Wi-Fi network could not be found` | 失败 |
@@ -417,7 +417,7 @@ SET_IEEE80211_PERM_ADDR(ar->hw, ar->mac_addr);   /* ← probe 时锁定永久地
 
 | 候选来源 | 结论 |
 |---|---|
-| `/usr/lib/r11s/wifi-mac`（663 KB ELF） | 通过 QRTR DMS（`DMS Get MAC Address request`）从 modem NV 读原厂 MAC，输出 `dc:55:83:33:dc:fb`，**每台唯一** ✓ 但需要用户空间 + modem 就绪，probe 时不可用 |
+| `/usr/lib/r11s/wifi-mac`（663 KB ELF） | 通过 QRTR DMS（`DMS Get MAC Address request`）从 modem NV 读原厂 MAC，输出 `dc:55:83:00:00:02`，**每台唯一** ✓ 但需要用户空间 + modem 就绪，probe 时不可用 |
 | `/mnt/persist/` | 含 `bdwlan.bin`、`WCNSS_qcom_cfg.ini` 等，**无独立 MAC 明文文件** |
 | `WCNSS_qcom_cfg.ini` 的 `Intf0MacAddress` | `000AF58989FF`，出厂固定值，**所有设备相同** ✗ |
 | nvmem `mac-address` cell | sdm660 设备树未定义该 cell；设备上 `/sys/bus/nvmem/devices/qfprom0/cells/` 无对应项 ✗ |
@@ -537,20 +537,20 @@ static void r11s_set_wifi_mac(struct ath10k *ar)
 
 | 验证项 | 结果 |
 |---|---|
-| salt v1（正式版） | `dc:55:83:ed:83:7a` |
+| salt v1（正式版） | `dc:55:83:00:00:03` |
 | 离线 Python 预计算 | **逐字节一致** |
 | salt v2（模拟另一台设备） | `dc:55:83:19:6e:a2` —— NIC 变化、OUI 不变 |
 | OUI 校验 | `dc:55:83` ✓ |
 | `dmesg` 中 hw scan 错误 | **0 条**（传输端点完好） |
 | 原生连接 | `wlan0:connected:CMCC-0810` |
-| 重启后 MAC | **不变** `dc:55:83:ed:83:7a` |
+| 重启后 MAC | **不变** `dc:55:83:00:00:03` |
 | `dmesg` 崩溃 | 0 |
 
 离线复现脚本见交付包 `source/derive-mac.py`：
 
 ```
 $ python3 derive-mac.py dc5a8da
-dc5a8da          -> dc:55:83:ed:83:7a
+dc5a8da          -> dc:55:83:00:00:03
 ```
 
 **碰撞率分析**：24 位 NIC 空间，按生日悖论，10 万台设备约产生 300 对碰撞（$10^{10}/2/1.68\times10^{7} \approx 298$）。对实际装机量（数百至数万台）可忽略。若需进一步降低，可改用 4 字节派生（NIC 取 3 字节 + 高位借用 OUI 第 3 字节的低 4 位），但这会破坏"厂商字段完全不变"的前提，故未采用。

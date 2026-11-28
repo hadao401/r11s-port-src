@@ -186,7 +186,7 @@ sdm660-pinctrl: pin GPIO_14 already requested by c178000.i2c; cannot claim for s
 | CCI 相机 I2C | 未加载（`blacklist i2c-qcom-cci`） |
 | CAMSS | 未加载（`blacklist qcom_camss`） |
 | i2c 总线 | i2c-0（触屏）i2c-1 i2c-3（i2c-2 留给已禁用的 blsp_i2c4） |
-| WiFi | ✓ 192.168.3.208 |
+| WiFi | ✓ 192.168.1.101 |
 
 ## 继续做相机时怎么用
 

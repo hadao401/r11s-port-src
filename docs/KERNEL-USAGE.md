@@ -328,7 +328,7 @@ MAC 由内核在 probe 时按 `androidboot.serialno` 派生，因此**可以在�
 
 ```bash
 python3 source/derive-mac.py dc5a8da
-# dc5a8da          -> dc:55:83:ed:83:7a
+# dc5a8da          -> dc:55:83:00:00:03
 ```
 
 设备序列号获取：
@@ -452,13 +452,13 @@ ls /sys/bus/platform/drivers/ath10k_snoc/
 cat /sys/class/net/wlan0/address
 ```
 
-期望形如 `dc:55:83:ed:83:7a`（OUI = `dc:55:83`）。若为 `0a:xx:xx:...` 或 `02:xx:...`，说明是内核随机 MAC，即 `r11s_set_wifi_mac()` 没能派生成功。
+期望形如 `dc:55:83:00:00:03`（OUI = `dc:55:83`）。若为 `0a:xx:xx:...` 或 `02:xx:...`，说明是内核随机 MAC，即 `r11s_set_wifi_mac()` 没能派生成功。
 
 #### 6.5.2 绝不能运行时改 MAC
 
 ```bash
 # ★★★ 以下命令会永久破坏 Wi-Fi，直到重启
-ip link set wlan0 address dc:55:83:de:ad:01
+ip link set wlan0 address dc:55:83:00:00:01
 ```
 
 表面现象：命令成功、`ip link up` 成功、`iw scan` 还能列出 AP（读缓存）。实际后果：`dmesg` 出现 `failed to start hw scan: -108`（`ESHUTDOWN`），**HTT/CE 传输端点已关闭，硬件扫描永久失效**。
