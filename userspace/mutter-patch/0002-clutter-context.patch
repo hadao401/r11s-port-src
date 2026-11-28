@@ -1,0 +1,17 @@
+--- clutter/clutter/clutter-context.c.orig	2026-11-10 21:36:09.561711958 +0800
++++ clutter/clutter/clutter-context.c	2026-11-10 22:30:55.462374222 +0800
+@@ -192,6 +192,14 @@
+   if (clutter_paint_debug_flags & CLUTTER_DEBUG_REDRAWS)
+     clutter_paint_debug_flags |= CLUTTER_DEBUG_DISABLE_CLIPPED_REDRAWS;
+ 
++  {
++    const char *e = g_getenv ("R11S_MODE");
++    int m = e ? atoi (e) : 10;
++    if (m == 1 || m == 2 || m == 3 || m == 5 || m == 8 || m == 9)
++      clutter_paint_debug_flags |= CLUTTER_DEBUG_DISABLE_CLIPPED_REDRAWS;
++    /* r11s: quiet by default */
++  }
++
+   /* The same is true when drawing the outlines of paint volumes... */
+   if (clutter_paint_debug_flags & CLUTTER_DEBUG_PAINT_VOLUMES)
+     {

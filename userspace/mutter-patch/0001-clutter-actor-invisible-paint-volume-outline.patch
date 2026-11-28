@@ -1,0 +1,93 @@
+--- clutter/clutter/clutter-actor.c.orig	2026-11-10 21:36:04.643688394 +0800
++++ clutter/clutter/clutter-actor.c	2026-11-10 22:30:55.458879113 +0800
+@@ -3053,6 +3053,20 @@
+   _clutter_actor_apply_modelview_transform (self, matrix);
+ }
+ 
++static int
++r11s_mode (void)
++{
++  static int mode = -1;
++  if (mode < 0)
++    {
++      const char *e = g_getenv ("R11S_MODE");
++      /* r11s: default to the invisible-outline fix (see R11S-MUTTER-FIX.md). */
++      mode = e ? atoi (e) : 10;
++      g_message ("[r11s] cull/paint mode = %d", mode);
++    }
++  return mode;
++}
++
+ static void
+ _clutter_actor_draw_paint_volume_full (ClutterActor       *self,
+                                        ClutterPaintVolume *pv,
+@@ -3102,6 +3116,22 @@
+ 
+   cogl_pipeline_set_color (outline, color);
+ 
++  if (r11s_mode () == 8 || r11s_mode () == 10)
++    {
++      /* r11s: issue the outline draw but make it a no-op: colour is
++       * (0,0,0,0) and the blend equation adds it to the destination. */
++      GError *error = NULL;
++      cogl_pipeline_set_blend (outline, "RGBA = ADD (SRC_COLOR, DST_COLOR)", &error);
++      if (error)
++        {
++          static gboolean warned = FALSE;
++          if (!warned)
++            g_message ("[r11s] blend setup failed: %s", error->message);
++          warned = TRUE;
++          g_clear_error (&error);
++        }
++    }
++
+   pipeline_node = clutter_pipeline_node_new (outline);
+   clutter_paint_node_set_static_name (pipeline_node,
+                                       "ClutterActor (paint volume outline)");
+@@ -3167,6 +3197,9 @@
+   else
+     color = COGL_COLOR_INIT (255, 255, 255, 255);
+ 
++  if (r11s_mode () == 8 || r11s_mode () == 10)
++    color = COGL_COLOR_INIT (0, 0, 0, 0);   /* r11s: draw the outlines as a no-op */
++
+   if (success && (pv = _clutter_actor_get_paint_volume_mutable (self)))
+     _clutter_actor_draw_paint_volume_full (self, pv,
+                                            &color,
+@@ -3651,10 +3684,32 @@
+         ? cull_actor (self, paint_context, &result)
+         : FALSE;
+ 
+-      if (G_UNLIKELY (clutter_paint_debug_flags & CLUTTER_DEBUG_REDRAWS))
+-        _clutter_actor_paint_cull_result (self, success, result, actor_node);
+-      else if (result == CLUTTER_CULL_RESULT_OUT && success)
+-        return;
++      switch (r11s_mode ())
++        {
++        case 2: /* no-skip, no draw */
++          break;
++        case 5: /* no-skip, force paint volume, no draw */
++          _clutter_actor_get_paint_volume_mutable (self);
++          break;
++        case 9: /* no-skip, complete the paint volume, no draw */
++          {
++            ClutterPaintVolume *pv9 = _clutter_actor_get_paint_volume_mutable (self);
++            if (pv9)
++              _clutter_paint_volume_complete (pv9);
++          }
++          break;
++        case 3: /* = CLUTTER_PAINT=redraws */
++        case 8: /* like 3, but outlines are a visual no-op */
++        case 10: /* like 8 but without forcing the full paint clip */
++          _clutter_actor_paint_cull_result (self, success, result, actor_node);
++          break;
++        default:
++          if (G_UNLIKELY (clutter_paint_debug_flags & CLUTTER_DEBUG_REDRAWS))
++            _clutter_actor_paint_cull_result (self, success, result, actor_node);
++          else if (result == CLUTTER_CULL_RESULT_OUT && success)
++            return;
++          break;
++        }
+     }
+ 
+   if (priv->effects == NULL)
