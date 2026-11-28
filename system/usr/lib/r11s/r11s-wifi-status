@@ -1,0 +1,11 @@
+#!/bin/sh
+# Quick view of the R11s WiFi state.
+echo "== interfaces"
+ip -br addr show wlan0 2>/dev/null || echo "wlan0 missing"
+echo "== wpa_supplicant"
+wpa_cli -i wlan0 status 2>/dev/null | grep -E "^(wpa_state|ssid|bssid|ip_address)=" || echo "not connected"
+echo "== link"
+iw dev wlan0 link 2>/dev/null | head -8
+echo "== modem"
+cat /sys/class/remoteproc/remoteproc0/state 2>/dev/null || echo "no remoteproc0"
+lsmod | grep -E "^(r11s_sharedmem|qrtr_smd|ath10k_snoc)" || true

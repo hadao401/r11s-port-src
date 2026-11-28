@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=r11s Phosh panel rotation
+Comment=Force DSI-1 transform to normal (panel is mounted flipped)
+Exec=/usr/lib/r11s/phosh-rotate.sh
+OnlyShowIn=Phosh;GNOME;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Turn the R11s WiFi off now and stop bringing it up at boot.
+set -u
+mkdir -p /etc/default
+printf 'R11S_WIFI_AUTOSTART=0\n' > /etc/default/r11s-wifi
+echo stop > /sys/class/remoteproc/remoteproc0/state 2>/dev/null
+systemctl stop wpa_supplicant.service tqftpserv.service rmtfs.service 2>/dev/null
+echo 18800000.wifi > /sys/bus/platform/drivers/ath10k_snoc/unbind 2>/dev/null
+echo "WiFi stopped (modem and ath10k powered down)"

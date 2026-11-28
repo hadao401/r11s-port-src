@@ -1,0 +1,13 @@
+[Unit]
+Description=r11s ADSP bring-up + audio card probe
+After=local-fs.target
+Before=gdm.service sound.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/r11s-adsp-boot.sh
+RemainAfterExit=yes
+TimeoutStartSec=30
+
+[Install]
+WantedBy=multi-user.target

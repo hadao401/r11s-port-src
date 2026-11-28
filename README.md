@@ -23,6 +23,7 @@ modules/r11s-cpuclk/  CPU 自适应调频与调试模块（17 个 .c）
 modules/sharedmem/    RFSA 共享内存服务（QRTR 适配）
 userspace/mutter-patch/  mutter 48.7 桌面延迟/OSK 补丁源码
 userspace/scripts/    构建与调试脚本（打包 boot.img、GPU/DRM 诊断、压力测试等）
+system/               系统层配置与脚本（systemd 单元、WiFi 脚本、udev、sysctl、桌面环境）
 boot/                 刷机工具（flash.py）、发布打包工具（mkrelease.py）、defconfig
 docs/                 全部移植文档（WiFi / 相机 / 调频 / 面板 / 桌面延迟 / 内核说明）
 LICENSE               GPL-2.0（内核及派生模块）
@@ -103,6 +104,29 @@ make -C <内核树> M=$PWD ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
 | `buffertest.py` / `fbotest.py` | 缓冲/帧缓冲测试 |
 | `freqtest.c` / `stresscheck.c` | 调频与稳定性测试 |
 | `usb-apt-proxy.py` | USB 网络 apt 代理 |
+
+---
+
+## 三点五、系统层（`system/`）
+
+开机服务、WiFi bring-up、GPU 调频、udev 规则、sysctl、桌面环境等全部系统层
+配置与脚本，按设备上的原始路径镜像：
+
+```
+system/etc/...         systemd 单元 / modprobe / modules-load / NM / udev / gdm3 / sysctl
+system/usr/lib/r11s/   WiFi 与 GPU 脚本（r11s-wifi-up.sh 等 10 个）
+system/usr/local/bin/  亮度、会话重置、GPU 调频
+system/debian/         mutter 补丁 deb 的 maintainer 脚本
+```
+
+安装方式：
+
+```bash
+sudo cp -a system/etc/. /etc/
+sudo cp -a system/usr/. /usr/
+```
+
+详见 `system/README.md`。
 
 ---
 

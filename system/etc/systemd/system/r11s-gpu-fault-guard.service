@@ -1,0 +1,14 @@
+[Unit]
+Description=r11s Adreno fault guard (stops gdm + parks GPU firmware on a GPU hang)
+Documentation=file:///usr/lib/r11s/gpu-fault-guard.sh
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh /usr/lib/r11s/gpu-fault-guard.sh
+Restart=always
+RestartSec=5
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

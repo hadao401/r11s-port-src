@@ -1,0 +1,64 @@
+#!/bin/sh
+# r11s-wifi-connect SSID [PASSWORD]
+# Join a WiFi network through the running wpa_supplicant and remember it.
+set -u
+SSID=${1:-}
+PSK=${2:-}
+if [ -z "$SSID" ]; then
+	echo "usage: $0 SSID [PASSWORD]" >&2
+	exit 1
+fi
+
+if ! wpa_cli -i wlan0 ping >/dev/null 2>&1; then
+	echo "wpa_supplicant is not answering on wlan0" >&2
+	exit 1
+fi
+
+wpa_cli -i wlan0 disconnect >/dev/null 2>&1
+
+NETID=$(wpa_cli -i wlan0 add_network | tail -1)
+case "$NETID" in ''|*[!0-9]*)
+	echo "cannot create network (wpa_cli add_network failed)" >&2
+	exit 1
+	;;
+esac
+
+wpa_cli -i wlan0 set_network "$NETID" ssid "\"$SSID\"" >/dev/null
+if [ -n "$PSK" ]; then
+	HEX=$(wpa_passphrase "$SSID" "$PSK" | sed -n 's/^\s*psk=\([0-9a-f]\{64\}\)$/\1/p')
+	if [ -n "$HEX" ]; then
+		# a 64 char hex PSK must be passed unquoted, otherwise wpa_supplicant
+		# parses it as an (invalid) passphrase
+		wpa_cli -i wlan0 set_network "$NETID" psk "$HEX" >/dev/null
+	else
+		wpa_cli -i wlan0 set_network "$NETID" psk "\"$PSK\"" >/dev/null
+	fi
+	wpa_cli -i wlan0 set_network "$NETID" key_mgmt WPA-PSK >/dev/null
+else
+	wpa_cli -i wlan0 set_network "$NETID" key_mgmt NONE >/dev/null
+fi
+
+wpa_cli -i wlan0 enable_network "$NETID" >/dev/null
+wpa_cli -i wlan0 save_config >/dev/null 2>&1
+wpa_cli -i wlan0 select_network "$NETID" >/dev/null 2>&1
+
+echo "network $NETID added for '$SSID', waiting for association..."
+for i in $(seq 1 40); do
+	ST=$(wpa_cli -i wlan0 status 2>/dev/null | sed -n 's/^wpa_state=//p')
+	if [ "$ST" = "COMPLETED" ]; then
+		echo "associated"
+		break
+	fi
+	sleep 1
+done
+
+for i in $(seq 1 30); do
+	if ip -4 addr show wlan0 2>/dev/null | grep -q "inet "; then
+		ip -4 addr show wlan0 | sed -n 's/.*inet \([^ ]*\).*/address: \1/p'
+		exit 0
+	fi
+	sleep 1
+done
+
+echo "associated but no DHCP lease yet (is systemd-networkd running?)" >&2
+exit 1

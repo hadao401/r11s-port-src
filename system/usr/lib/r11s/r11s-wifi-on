@@ -1,0 +1,12 @@
+#!/bin/sh
+# Turn the R11s WiFi on now (and at future boots).
+set -u
+mkdir -p /etc/default
+if [ -r /etc/default/r11s-wifi ]; then
+	sed -i 's/^R11S_WIFI_AUTOSTART=.*/R11S_WIFI_AUTOSTART=1/' /etc/default/r11s-wifi
+else
+	printf 'R11S_WIFI_AUTOSTART=1\n' > /etc/default/r11s-wifi
+fi
+systemctl restart r11s-wifi.service
+echo "WiFi bring-up finished:"
+/usr/lib/r11s/r11s-wifi-status

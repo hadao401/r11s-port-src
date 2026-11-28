@@ -74,6 +74,18 @@
 - **flash.py / mkrelease.py**：刷机与发布打包
 - 调试脚本：DRM/GPU/调频/缓冲测试
 
+## 9. 系统层配置与脚本（`system/`）
+
+- **systemd 单元**：`r11s-wifi`（WCN3990 bring-up）、`r11s-wifi-powersave`、`r11s-adsp`、
+  `r11s-bl-bridge`、`r11s-gpu-freq`、`r11s-gpu-fault-guard`，外加看门狗与 logind 配置
+- **WiFi 脚本**（`/usr/lib/r11s/`）：`r11s-wifi-up.sh`（固件/rmtfs/tqftpserv/MAC 派生）、
+  `r11s-wifi-on|off|status|connect`、`r11s-nm-native.sh`、`wpa-setup.sh`、`udevup.sh`
+- **其它**：`r11s-cpuclk.conf`/`modules-load.d`（调频模块）、`90-r11s-perf.conf`（sysctl）、
+  `60-r11s-io.rules`（udev）、`etc/environment`、`gdm3` 配置、
+  `usr/local/bin/{brightness,r11s-gpu-freq.sh,r11s-session-reset}`、
+  `usr/local/sbin/r11s-adsp-boot.sh`
+- **打包脚本**：mutter 补丁 deb 的 preinst/postinst
+
 ---
 
 ## 验证

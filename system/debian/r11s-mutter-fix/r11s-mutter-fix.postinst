@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+ldconfig
+if [ -d /run/systemd/system ] && systemctl is-active --quiet gdm.service 2>/dev/null; then
+    echo "r11s-mutter-fix: restarting gdm to load the patched library"
+    systemctl try-restart gdm.service || true
+fi
+exit 0

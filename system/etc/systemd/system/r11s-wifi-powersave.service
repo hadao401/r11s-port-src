@@ -1,0 +1,14 @@
+[Unit]
+Description=Disable wlan0 power save (required for WCN3990 authentication)
+After=r11s-wifi.service wpa_supplicant.service
+Wants=r11s-wifi.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'for i in $(seq 1 60); do if [ -e /sys/class/net/wlan0 ]; then ip link set wlan0 up; iw dev wlan0 set power_save off && exit 0; fi; sleep 2; done; exit 0'
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

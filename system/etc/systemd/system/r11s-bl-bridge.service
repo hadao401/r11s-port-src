@@ -1,0 +1,11 @@
+[Unit]
+Description=R11s backlight bridge (wled -> DSI DCS)
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/local/sbin/bl-bridge
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

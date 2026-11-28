@@ -1,0 +1,12 @@
+[Unit]
+Description=r11s: GPU frequency floor (370 MHz) for the Adreno 512
+After=display-manager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/r11s-gpu-freq.sh
+TimeoutStartSec=90
+
+[Install]
+WantedBy=graphical.target

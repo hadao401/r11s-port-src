@@ -1,0 +1,16 @@
+[Unit]
+Description=OPPO R11s WiFi bring-up (WCN3990 / modem MSS + ath10k)
+After=local-fs.target systemd-modules-load.service rmtfs.service
+Wants=rmtfs.service
+ConditionPathExists=/usr/lib/r11s/r11s-wifi-up.sh
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/r11s/r11s-wifi-up.sh
+TimeoutStartSec=300
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+#!/bin/sh
+# brightness [0-100]  设置/查询屏幕亮度（百分比）
+B=/sys/class/backlight/c994000.dsi.0
+if [ -n "$1" ]; then
+    p=$(( $1 < 0 ? 0 : ($1 > 100 ? 100 : $1) ))
+    echo $(( p * 1023 / 100 )) > $B/brightness
+fi
+echo "亮度: $(( $(cat $B/brightness) * 100 / 1023 ))% ($(cat $B/brightness)/1023)"
