@@ -42,3 +42,19 @@ sudo cp -a system/usr/.   /usr/
 - `etc/environment`、`etc/gdm3/*`：桌面/显示相关环境
 - `usr/local/bin/*`：亮度、会话重置、GPU 调频脚本
 - `debian/r11s-mutter-fix/`：mutter 补丁 deb 包的 maintainer 脚本（参考）
+
+### GPU 热重载（`usr/local/sbin/r11s-gpu-reload.sh`）
+
+`r11s-gpu-fault-guard` 检测到 GPU fault 时会把 Adreno 固件挪到
+`/var/lib/r11s/gpu-fault-guard/`，保证下一次启动用软件渲染。本脚本用于**不重启**
+恢复硬件渲染：
+
+```bash
+sudo r11s-gpu-reload.sh          # 恢复固件 → 结束残留会话 → 触发 DRM 重试 → 重启 gdm
+sudo r11s-gpu-reload.sh --hard   # 仍失败时 unbind/rebind adreno + msm_dpu
+```
+
+原理：`msm_drv.c` 的 `load_gpu()` 带指数退避重试，固件恢复后打开一次
+`/dev/dri/card0` 即可让 `adreno_load_gpu()` 重新加载固件。默认会话用户为
+`maoist`，可用 `R11S_GPU_USER=<user>` 覆盖。
+
