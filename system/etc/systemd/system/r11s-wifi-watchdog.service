@@ -1,0 +1,8 @@
+[Unit]
+Description=R11s WiFi watchdog (power-cycle WCN3990 when scan/connect fails)
+After=NetworkManager.service r11s-wifi.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/r11s-wifi-watchdog.sh
