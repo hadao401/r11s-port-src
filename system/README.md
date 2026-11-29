@@ -5,6 +5,8 @@
 ```bash
 sudo cp -a system/etc/.   /etc/
 sudo cp -a system/usr/.   /usr/
+sudo systemctl daemon-reload
+sudo systemctl enable --now r11s-wifi-watchdog.timer
 ```
 
 ## 内容说明
@@ -15,6 +17,7 @@ sudo cp -a system/usr/.   /usr/
 |---|---|
 | `r11s-wifi.service` | 开机拉起 WCN3990（modem MSS + ath10k），调用 `/usr/lib/r11s/r11s-wifi-up.sh` |
 | `r11s-wifi-powersave.service` | WiFi 省电策略 |
+| `r11s-wifi-watchdog.timer` | 每 2 分钟检查 wlan0 连接与扫描结果，异常时自动 `r11s-wifi-off` + `r11s-wifi-on` 自愈（避免重启手机） |
 | `r11s-adsp.service` | ADSP 固件加载（音频 DSP） |
 | `r11s-bl-bridge.service` | 屏幕背光桥接 |
 | `r11s-gpu-freq.service` | GPU 频率策略（`/usr/local/bin/r11s-gpu-freq.sh`） |
@@ -41,4 +44,5 @@ sudo cp -a system/usr/.   /usr/
 - `etc/udev/rules.d/60-r11s-io.rules`：设备节点权限
 - `etc/environment`、`etc/gdm3/*`：桌面/显示相关环境
 - `usr/local/bin/*`：亮度、会话重置、GPU 调频脚本
+- `usr/local/sbin/r11s-wifi-watchdog.sh`：WiFi 自愈看门狗（timer 每 2 分钟触发；手动执行可立即自检）
 - `debian/r11s-mutter-fix/`：mutter 补丁 deb 包的 maintainer 脚本（参考）
